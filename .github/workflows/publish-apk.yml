@@ -1,0 +1,31 @@
+name: BIL direct APK download
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-apk.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download previously successful Android build
+        run: |
+          gh run download 52175436497 --name BIL-APK --dir apk
+          test -f apk/app-debug.apk
+          unzip -tq apk/app-debug.apk
+          cp apk/app-debug.apk BIL.apk
+      - name: Publish direct APK attachment
+        run: |
+          if gh release view v1.0.0-test >/dev/null 2>&1; then
+            gh release upload v1.0.0-test BIL.apk --clobber
+          else
+            gh release create v1.0.0-test BIL.apk --target 703bfa3dce927209e68f136fc08b504a266e2ed8 --title 'BIL Android 1.0 - Test' --notes 'Android test APK. Binance TR market data and paper trading only. No real orders. Debug signed; device and live connection not verified.' --prerelease
+          fi
+          gh release view v1.0.0-test --json url,assets
