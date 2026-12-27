@@ -16,7 +16,7 @@ public final class Engine {
    double r=(value(price)-cash)/cost-1;peakNetReturn=Math.max(peakNetReturn,r);
    if(r<=-.015)return sell(price,"Zarar kes");
    if(r>=.025)return sell(price,"Net kâr hedefi");
-   if(peakNetReturn>=.004&&r<=peakNetReturn*.5&&r>0)return sell(price,"Kârın yarısını koru");
+   if(peakNetReturn>=.004&&r<=peakNetReturn*.5)return sell(price,"Kârın yarısını koru");
    if(entryBar>0&&bar-entryBar>=15*60*1000L)return sell(price,"15 dakika süre sınırı");
   }
   if(bar<=lastBar)return "";

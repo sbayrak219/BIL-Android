@@ -1,15 +1,19 @@
 package com.bil.borsa;
-import java.net.*;import java.io.*;import java.nio.charset.StandardCharsets;import javax.crypto.Mac;import javax.crypto.spec.SecretKeySpec;import org.json.*;
+import java.net.*;import java.io.*;import java.nio.charset.StandardCharsets;import javax.crypto.Mac;import javax.crypto.spec.SecretKeySpec;import org.json.*;import java.math.*;import java.security.*;
 final class Account {
- static String sign(String secret,String query)throws Exception{
-  Mac mac=Mac.getInstance("HmacSHA256");mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8),"HmacSHA256"));
-  StringBuilder hex=new StringBuilder();for(byte b:mac.doFinal(query.getBytes(StandardCharsets.UTF_8)))hex.append(String.format(java.util.Locale.ROOT,"%02x",b&255));return hex.toString();
- }
- static String check(String key,String secret)throws Exception{
-  String query="asset=TRY&recvWindow=5000&timestamp="+System.currentTimeMillis();
-  URL u=new URL("https://www.binance.tr/open/v1/account/spot/asset?"+query+"&signature="+sign(secret,query));
-  HttpURLConnection c=(HttpURLConnection)u.openConnection();c.setConnectTimeout(7000);c.setReadTimeout(7000);c.setInstanceFollowRedirects(false);c.setRequestProperty("X-MBX-APIKEY",key);c.setRequestProperty("Accept","application/json");
-  try{int status=c.getResponseCode();if(status!=200)throw new IOException("HTTP "+status);try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){out.write(b,0,n);if(out.size()>200000)throw new IOException("Yanıt çok büyük");}JSONObject o=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8));if(o.getInt("code")!=0)throw new IOException("API hatası");return o.getJSONObject("data").getString("free");}}
-  finally{c.disconnect();}
- }
+ final String key,secret;long offset=0;
+ Account(String k,String s){if(k.isEmpty()||s.isEmpty())throw new IllegalArgumentException("Anahtar eksik");key=k;secret=s;}
+ static String sign(String secret,String query)throws Exception{Mac mac=Mac.getInstance("HmacSHA256");mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8),"HmacSHA256"));return hex(mac.doFinal(query.getBytes(StandardCharsets.UTF_8)));}
+ static String hex(byte[] a){StringBuilder b=new StringBuilder();for(byte x:a)b.append(String.format(java.util.Locale.ROOT,"%02x",x&255));return b.toString();}
+ String identity()throws Exception{return hex(MessageDigest.getInstance("SHA-256").digest(key.getBytes(StandardCharsets.UTF_8)));}
+ void sync()throws Exception{HttpURLConnection c=(HttpURLConnection)new URL("https://www.binance.tr/open/v1/common/time").openConnection();c.setConnectTimeout(5000);c.setReadTimeout(5000);c.setInstanceFollowRedirects(false);long t=System.currentTimeMillis();try{JSONObject o=read(c);if(o.getInt("code")!=0)throw new IOException("Saat API");offset=o.getLong("timestamp")-(t+System.currentTimeMillis())/2;}finally{c.disconnect();}}
+ static JSONObject read(HttpURLConnection c)throws Exception{int status=c.getResponseCode();if(status!=200)throw new Market.HttpError(status);try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){out.write(b,0,n);if(out.size()>2000000)throw new IOException("Yanıt çok büyük");}return new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8));}}
+ JSONObject signed(String path,String params,boolean post)throws Exception{String q=(params.isEmpty()?"":params+"&")+"recvWindow=5000&timestamp="+(System.currentTimeMillis()+offset);String signed=q+"&signature="+sign(secret,q);HttpURLConnection c=(HttpURLConnection)new URL("https://www.binance.tr"+path+(post?"":"?"+signed)).openConnection();c.setConnectTimeout(7000);c.setReadTimeout(7000);c.setInstanceFollowRedirects(false);c.setRequestProperty("X-MBX-APIKEY",key);c.setRequestProperty("Accept","application/json");try{if(post){c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/x-www-form-urlencoded");byte[] bytes=signed.getBytes(StandardCharsets.UTF_8);c.setFixedLengthStreamingMode(bytes.length);try(OutputStream out=c.getOutputStream()){out.write(bytes);}}JSONObject o=read(c);if(o.getInt("code")!=0)throw new IOException("Binance TR API kodu "+o.getInt("code"));return o.getJSONObject("data");}finally{c.disconnect();}}
+ JSONObject info()throws Exception{return signed("/open/v1/account/spot","",false);}
+ static BigDecimal free(JSONObject info,String asset)throws JSONException{JSONArray list=info.getJSONArray("accountAssets");for(int i=0;i<list.length();i++){JSONObject o=list.getJSONObject(i);if(asset.equals(o.getString("asset")))return new BigDecimal(o.getString("free"));}return BigDecimal.ZERO;}
+ static double fee(JSONObject info)throws JSONException{double f=Double.parseDouble(info.getString("fiatTakerCommission"));if(!Double.isFinite(f)||f<0||f>.01)throw new JSONException("Komisyon oranı doğrulanamadı");return f;}
+ static String check(String k,String s)throws Exception{Account a=new Account(k,s);a.sync();return free(a.info(),"TRY").toPlainString();}
+ JSONObject order(String symbol,boolean buy,BigDecimal amount,String client)throws Exception{return signed("/open/v1/orders","symbol="+symbol+"&side="+(buy?0:1)+"&type=2&"+(buy?"quoteOrderQty":"quantity")+"="+amount.stripTrailingZeros().toPlainString()+"&clientId="+client,true);}
+ JSONObject detail(String id)throws Exception{return signed("/open/v1/orders/detail","clientId="+id,false);}
+ JSONArray fills(String symbol,String id)throws Exception{return signed("/open/v1/orders/trades","symbol="+symbol+"&orderId="+id+"&limit=1000",false).getJSONArray("list");}
 }

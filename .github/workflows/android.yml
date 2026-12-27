@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: javac -d /tmp/bil-test app/src/main/java/com/bil/borsa/Engine.java tests/EngineTest.java && java -cp /tmp/bil-test com.bil.borsa.EngineTest
+      - run: javac -d /tmp/bil-test app/src/main/java/com/bil/borsa/Engine.java app/src/main/java/com/bil/borsa/Strategy.java tests/EngineTest.java tests/StrategyTest.java && java -cp /tmp/bil-test com.bil.borsa.EngineTest && java -cp /tmp/bil-test com.bil.borsa.StrategyTest
       - run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
@@ -36,9 +36,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk BIL.apk
-          if gh release view v1.1.0-test >/dev/null 2>&1; then
-            gh release upload v1.1.0-test BIL.apk --clobber
+          if gh release view v1.2.0-test >/dev/null 2>&1; then
+            gh release upload v1.2.0-test BIL.apk --clobber
           else
-            gh release create v1.1.0-test BIL.apk --target "$GITHUB_SHA" --title 'BIL 1.1 - Sade Robot Test' --notes 'Sade ekran, Binance TR uygulamasini acma, bildirimli arka plan servisi. Sanal islem; gercek emir yok. Debug imzali; onceki APK ile imza uyusmazsa kaldirip kurun. Telefon testi yapilmadi.' --prerelease
+            gh release create v1.2.0-test BIL.apk --target "$GITHUB_SHA" --title 'BIL 1.2 - Birlesik Robot Test' --notes 'Sade ekran, coklu TRY piyasa taramasi, kalici durum, deneysel gercek emir secenegi. Gercek emir entegrasyonu canli hesapta dogrulanmadi; sanal mod varsayilan. Debug imzali; telefon testi yapilmadi.' --prerelease
           fi
-          gh release view v1.1.0-test --json url,assets
+          gh release view v1.2.0-test --json url,assets
