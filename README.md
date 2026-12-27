@@ -1,2 +1,5 @@
 # BİL Android 1.2 — test
 Sade robot ekranı. Canlı Binance TR spot TRY mum taraması (BTC, ETH, BNB, SOL, XRP; yalnız desteklenen çiftler). Sanal mod varsayılan; gerçek emir modu deneysel, kullanıcı iki harcama sınırı ve yerel onay vermeden başlamaz. API anahtarları bellekte, emir kimliği ve bot pozisyonu kalıcı kayıtta; belirsiz emir otomatik tekrar edilmez ve kilitlenir. Gerçek emirlerin uçtan uca borsa hesabında doğrulaması yok. Durdurma açık pozisyonu kapatmaz. Üçüncü varlık komisyonu veya kısmi satış manuel kontrol gerektirir. Android arka plan servisi kesintisiz çalışma garantisi vermez. Test APK debug imzalı; önceki imzayla uyuşmazsa kaldırma gerekebilir. Finansal kayıp mümkündür.
+
+## 1.2.1 kurulum düzeltmesi
+Yeni Android paket adı `com.bil.robot`, eski BİL ile yan yana kurulabilir. Önceki yerel işlem kaydı taşınmaz. Eski robotu durdurun ve açık emirleri Binance TR'de kontrol edin. Yeni APK için imza ve paket doğrulaması derlemede çalıştırılır. Kalıcı sürüm imzalama anahtarı henüz yapılandırılmamıştır.
