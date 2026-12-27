@@ -9,3 +9,6 @@ Gerçek işlemlerde yalnızca OCO ve STOP_LOSS_LIMIT destekleyen çiftlerde alı
 
 ## 1.4 hızlı sanal tarama
 Sanal modda 5 saniye hedef döngü; ağ gecikmesi ve API sınırlamaları daha uzun sürelere neden olabilir. Açık pozisyon önce izlenir; diğer çiftler yalnızca analiz edilir. Tek açık pozisyon, kapalı 1 dakika mumları ve zarar sınırları değişmedi. İşlem kararları raporda görünür. Gerçek emir kodu değişmedi, 15 saniye tarama sürer; canlı hesapta doğrulanmadı. Debug imza değişebilir; kaldırma yerel kayıtları siler.
+
+## 1.5 geniş sanal tarama
+Sanal modda en fazla 15 aday TRY çifti katalogdan doğrulanır; her döngüde en fazla 5 çift (açık pozisyon öncelikli) dönüşümlü taranır. Üç deneysel alış sinyali (ortalama kesişimi, trend içi geri çekilme, kapanış fiyatı kırılımı) sayılır, bunlardan herhangi biri mevcut filtrelerle sanal alışa izin verebilir. Ayrı strateji portföyleri ve karşılaştırmalı kârlılık ölçümü yoktur; rapor yalnızca taramadaki sinyal adetlerini ve son alış sinyalini gösterir. Risk sınırları, tek pozisyon kuralı ve gerçek emir stratejisi değişmedi. Telefon testi ve canlı emir doğrulaması yoktur. Debug imzaları farklı olabilir; kaldırma eski yerel kayıtları siler.
