@@ -1,0 +1,4 @@
+package com.bil.borsa;
+public class PortfolioTest {
+ public static void main(String[] args){Portfolio p=new Portfolio();double[] a=new double[30];for(int i=0;i<a.length;i++)a[i]=100+i*.01;for(int i=0;i<11;i++)p.tick("S"+i,100,100,a,60000,true);if(p.positions.size()!=10||p.buys!=10||p.cash<0)throw new AssertionError("capacity");p.tick("S0",104,104,a,120000,false);if(p.sells!=1||p.positions.size()!=9||p.realized<=0)throw new AssertionError("exit");p.tick("S1",50,50,a,120000,false);if(!p.locked)throw new AssertionError("risk");p.tick("NEW",100,100,a,180000,true);if(p.positions.containsKey("NEW"))throw new AssertionError("locked");System.out.println("Portfolio checks passed");}
+}
