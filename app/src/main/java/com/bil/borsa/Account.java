@@ -14,6 +14,9 @@ final class Account {
  static double fee(JSONObject info)throws JSONException{double f=Double.parseDouble(info.getString("fiatTakerCommission"));if(!Double.isFinite(f)||f<0||f>.01)throw new JSONException("Komisyon oranı doğrulanamadı");return f;}
  static String check(String k,String s)throws Exception{Account a=new Account(k,s);a.sync();return free(a.info(),"TRY").toPlainString();}
  JSONObject order(String symbol,boolean buy,BigDecimal amount,String client)throws Exception{return signed("/open/v1/orders","symbol="+symbol+"&side="+(buy?0:1)+"&type=2&"+(buy?"quoteOrderQty":"quantity")+"="+amount.stripTrailingZeros().toPlainString()+"&clientId="+client,true);}
+ JSONObject oco(String symbol,Protection.Plan p,String list,String stop,String target)throws Exception{
+  return signed("/open/v1/orders/oco","symbol="+symbol+"&side=1&quantity="+p.qty.toPlainString()+"&listClientId="+list+"&limitClientId="+target+"&price="+p.target.toPlainString()+"&stopClientId="+stop+"&stopPrice="+p.trigger.toPlainString()+"&stopLimitPrice="+p.limit.toPlainString(),true);
+ }
  JSONObject detail(String id)throws Exception{return signed("/open/v1/orders/detail","clientId="+id,false);}
  JSONArray fills(String symbol,String id)throws Exception{return signed("/open/v1/orders/trades","symbol="+symbol+"&orderId="+id+"&limit=1000",false).getJSONArray("list");}
 }

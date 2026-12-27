@@ -3,3 +3,6 @@ Sade robot ekranı. Canlı Binance TR spot TRY mum taraması (BTC, ETH, BNB, SOL
 
 ## 1.2.1 kurulum düzeltmesi
 Yeni Android paket adı `com.bil.robot`, eski BİL ile yan yana kurulabilir. Önceki yerel işlem kaydı taşınmaz. Eski robotu durdurun ve açık emirleri Binance TR'de kontrol edin. Yeni APK için imza ve paket doğrulaması derlemede çalıştırılır. Kalıcı sürüm imzalama anahtarı henüz yapılandırılmamıştır.
+
+## 1.3 borsa koruması — deneysel
+Gerçek işlemlerde yalnızca OCO ve STOP_LOSS_LIMIT destekleyen çiftlerde alış aranır. Alış doğrulandıktan sonra borsaya bağlı kâr alma ve stop-limit emirleri gönderilir. Her iki emrin durumu ve gerçekleşen miktarı sorgulanır; belirsizlikte yeni alış yapılmaz. OCO kabul edilene kadar pozisyon korumasızdır; stop-limit tetiklense bile dolmayabilir. Gerçek modda dinamik kâr koruması ve 15 dakika çıkışı kullanılmaz; sanal modda kalır. Sanal bildirimde kalıcı alış/satış sayısı ve net gerçekleşen sonuç gösterilir; sanal ücret tahminidir. Gerçek emir entegrasyonu canlı hesapta test edilmemiştir. Eski robotu durdurun ve varsa açık emirleri kontrol edin. Debug imza değişebilir; kaldırmak yerel kayıtları siler. Borsa hesabında bulunan pozisyonları silmez.
