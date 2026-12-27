@@ -1,0 +1,16 @@
+package com.bil.borsa;
+import android.content.*;import org.json.*;import java.util.*;
+final class MultiPaperBook {
+ final SharedPreferences prefs;final Portfolio book=new Portfolio();String decision="",lastAction="Henüz sanal işlem yok";
+ MultiPaperBook(Context c)throws Exception{
+ prefs=c.getSharedPreferences("paper_v19",0);String raw=prefs.getString("state","");
+ if(raw.isEmpty()){PaperBook old=new PaperBook(c);Engine e=old.engine;book.cash=e.cash;book.realized=e.realized;book.peak=e.peak;book.locked=e.locked;book.buys=(e.trades+(e.qty>0?1:0))/2;book.sells=e.trades-book.buys;lastAction=old.lastAction;if(e.qty>0){book.positions.put(old.symbol,e);book.marks.put(old.symbol,e.cost/e.qty);book.bars.put(old.symbol,e.lastBar);}save();return;}
+ JSONObject j=new JSONObject(raw);book.cash=j.getDouble("cash");book.realized=j.getDouble("realized");book.peak=j.getDouble("peak");book.locked=j.getBoolean("locked");book.buys=j.getInt("buys");book.sells=j.getInt("sells");lastAction=j.getString("action");
+ JSONObject bars=j.getJSONObject("bars");for(Iterator<String> it=bars.keys();it.hasNext();){String s=it.next();book.bars.put(s,bars.getLong(s));}
+ JSONArray a=j.getJSONArray("positions");for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);String s=x.getString("s");Engine e=new Engine();e.qty=x.getDouble("qty");e.cost=x.getDouble("cost");e.entryBar=x.getLong("entry");e.peakNetReturn=x.getDouble("high");double mark=x.getDouble("mark");if(e.qty<=0||e.cost<=0||mark<=0||book.positions.containsKey(s))throw new IllegalStateException("Sanal kayıt hatalı");book.positions.put(s,e);book.marks.put(s,mark);}
+ if(book.cash<0||book.positions.size()>Portfolio.MAX||book.buys-book.sells!=book.positions.size())throw new IllegalStateException("Sanal portföy kaydı hatalı");
+ }
+ void save()throws Exception{JSONArray a=new JSONArray();for(String s:book.positions.keySet()){Engine e=book.positions.get(s);a.put(new JSONObject().put("s",s).put("qty",e.qty).put("cost",e.cost).put("entry",e.entryBar).put("high",e.peakNetReturn).put("mark",book.marks.get(s)));}JSONObject j=new JSONObject().put("cash",book.cash).put("realized",book.realized).put("peak",book.peak).put("locked",book.locked).put("buys",book.buys).put("sells",book.sells).put("action",lastAction).put("bars",new JSONObject(book.bars)).put("positions",a);if(!prefs.edit().putString("state",j.toString()).commit())throw new IllegalStateException("Sanal kayıt yazılamadı");}
+ String report(){return String.format(java.util.Locale.forLanguageTag("tr-TR"),"Açık pozisyon %d/10 | Alış %d | Satış %d\nNet gerçekleşen %.2f TL | Sanal nakit %.2f TL\n%s",book.positions.size(),book.buys,book.sells,book.realized,book.cash,lastAction);}
+ String tick(Market.Pair pair,Market.Quote q,boolean allowEntry)throws Exception{boolean held=book.positions.containsKey(pair.symbol);boolean signal=allowEntry&&!book.locked&&book.positions.size()<Portfolio.MAX&&PaperSignals.mask(q.closed)!=0&&Quality.pass(q.closed);if(!held&&!signal){decision="Alış koşulları uygun değil";return "";}double[] b=Market.book(pair);String r=book.tick(pair.symbol,b[0],b[1],q.closed,q.bar,signal);decision=r.isEmpty()?(held?"Pozisyon izleniyor":"Alış koşulları uygun değil"):r;if(!r.isEmpty())lastAction=pair.symbol+" • "+r;save();return r.isEmpty()?"":lastAction;}
+}
