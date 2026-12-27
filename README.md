@@ -1,2 +1,2 @@
-# BİL Android
-Binance TR BTC/TRY canlı mumları ve otomatik sanal alım-satım. Gerçek emir göndermez; API hesap doğrulaması salt okunurdur. Uygulama açıkken çalışır. Anahtarları depoya yüklemeyin. APK: Actions > Android APK > BIL-APK. Canlı bağlantı henüz doğrulanmadı.
+# BİL Android 1.1
+Sade robot ekranı; grafik ve gerçek bakiye Binance TR'nin resmi uygulamasında. Bildirimli Android servisi canlı BTC/TRY verilerini izler ve sanal işlemler yapar. Hesap doğrulaması salt okunur; gerçek emir yok. Kesintisiz çalışma garantisi yok. Sanal motor servis durunca sıfırlanır. Test APK'sı farklı debug anahtarıyla imzalanabilir.
