@@ -24,14 +24,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: javac -d /tmp/bil-test app/src/main/java/com/bil/borsa/Engine.java app/src/main/java/com/bil/borsa/Strategy.java app/src/main/java/com/bil/borsa/Protection.java tests/EngineTest.java tests/StrategyTest.java tests/ProtectionTest.java && java -cp /tmp/bil-test com.bil.borsa.EngineTest && java -cp /tmp/bil-test com.bil.borsa.StrategyTest && java -cp /tmp/bil-test com.bil.borsa.ProtectionTest
+      - run: javac -d /tmp/bil-test app/src/main/java/com/bil/borsa/Engine.java app/src/main/java/com/bil/borsa/Strategy.java app/src/main/java/com/bil/borsa/Protection.java tests/EngineTest.java tests/StrategyTest.java tests/ProtectionTest.java app/src/main/java/com/bil/borsa/PaperSignals.java tests/PaperSignalsTest.java && java -cp /tmp/bil-test com.bil.borsa.EngineTest && java -cp /tmp/bil-test com.bil.borsa.StrategyTest && java -cp /tmp/bil-test com.bil.borsa.ProtectionTest && java -cp /tmp/bil-test com.bil.borsa.PaperSignalsTest
       - run: gradle --no-daemon assembleDebug
       - name: Verify APK identity and signature
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/bil-badging.txt
-          grep -F "package: name='com.bil.robot' versionCode='6' versionName='1.4'" /tmp/bil-badging.txt
+          grep -F "package: name='com.bil.robot' versionCode='7' versionName='1.5'" /tmp/bil-badging.txt
           if grep -q '^testOnly' /tmp/bil-badging.txt; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
@@ -43,9 +43,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk BIL.apk
-          if gh release view v1.4.0-test >/dev/null 2>&1; then
-            gh release upload v1.4.0-test BIL.apk --clobber
+          if gh release view v1.5.0-test >/dev/null 2>&1; then
+            gh release upload v1.5.0-test BIL.apk --clobber
           else
-            gh release create v1.4.0-test BIL.apk --target "$GITHUB_SHA" --title 'BIL 1.4 - Hizli Sanal Tarama' --notes 'Sanal modda 5 saniye hedef tarama, acik pozisyon varken diger ciftleri analiz, karar raporu. Tek pozisyon ve risk kurallari korunur. Gercek emir kodu degismedi ve canli hesapta dogrulanmadi. Debug imzali; eski surumle cakisma olabilir.' --prerelease
+            gh release create v1.5.0-test BIL.apk --target "$GITHUB_SHA" --title 'BIL 1.5 - Genis Sanal Tarama' --notes 'Sanal modda 15 adaya kadar TRY cifti, besli donusumlu tarama, uc deneysel alis sinyali ve sinyal sayilari. Tek pozisyon ve risk kurallari korunur. Gercek emir stratejisi degismedi; canli hesapta dogrulanmadi. Debug imzali; onceki surumle cakisma olabilir.' --prerelease
           fi
-          gh release view v1.4.0-test --json url,assets
+          gh release view v1.5.0-test --json url,assets
