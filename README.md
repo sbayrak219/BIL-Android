@@ -12,3 +12,6 @@ Sanal modda 5 saniye hedef döngü; ağ gecikmesi ve API sınırlamaları daha u
 
 ## 1.5 geniş sanal tarama
 Sanal modda en fazla 15 aday TRY çifti katalogdan doğrulanır; her döngüde en fazla 5 çift (açık pozisyon öncelikli) dönüşümlü taranır. Üç deneysel alış sinyali (ortalama kesişimi, trend içi geri çekilme, kapanış fiyatı kırılımı) sayılır, bunlardan herhangi biri mevcut filtrelerle sanal alışa izin verebilir. Ayrı strateji portföyleri ve karşılaştırmalı kârlılık ölçümü yoktur; rapor yalnızca taramadaki sinyal adetlerini ve son alış sinyalini gösterir. Risk sınırları, tek pozisyon kuralı ve gerçek emir stratejisi değişmedi. Telefon testi ve canlı emir doğrulaması yoktur. Debug imzaları farklı olabilir; kaldırma eski yerel kayıtları siler.
+
+## 1.6 otomatik TRY evreni
+15 aday sınırı kaldırıldı. Sanal modda Binance TR kataloğundaki desteklenen tip 1/3, TRY kotasyonlu, spot ve MARKET emirleri açık, geçerli ve eksiksiz semboller kullanılır. Katalog 10 dakikada bir yenilenir; eksik metadata atlanır. Toplam aday ve son turda başarılı veri alınan çift sayısı farklıdır. En fazla 5 çift/tur; açık pozisyon önceliklidir. Tüm evren taraması daha uzun sürebilir, sinyaller kaçabilir. Gerçek emir modu önceki 5 çiftle sınırlı ve doğrulanmamıştır. Telefon testi yok; debug imza değişebilir.
