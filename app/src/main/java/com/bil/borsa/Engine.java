@@ -7,7 +7,8 @@ public final class Engine {
  public int trades=0;
  public boolean locked=false;
  public double value(double p){return cash+qty*p*(1-SLIP)*(1-FEE);}
- public String tick(double price,double[] closed,long bar){
+ public String tick(double price,double[] closed,long bar){return tick(price,closed,bar,Strategy.buy(closed));}
+ public String tick(double price,double[] closed,long bar,boolean entrySignal){
   if(locked||!Double.isFinite(price)||price<=0||closed.length<21||bar<=0)return "";
   for(double d:closed)if(!Double.isFinite(d)||d<=0)return "";
   double equity=value(price);peak=Math.max(peak,equity);
@@ -22,7 +23,7 @@ public final class Engine {
   if(bar<=lastBar)return "";
   lastBar=bar;
   double fast=mean(closed,5,0),slow=mean(closed,20,0),prevFast=mean(closed,5,1),prevSlow=mean(closed,20,1);
-  if(qty==0&&fast>slow&&prevFast<=prevSlow&&cash>=100){cost=Math.min(cash*.10,START*.10);qty=cost*(1-FEE)/(price*(1+SLIP));cash-=cost;entryBar=bar;peakNetReturn=0;trades++;return "SANAL ALIŞ";}
+  if(qty==0&&entrySignal&&cash>=100){cost=Math.min(cash*.10,START*.10);qty=cost*(1-FEE)/(price*(1+SLIP));cash-=cost;entryBar=bar;peakNetReturn=0;trades++;return "SANAL ALIŞ";}
   if(qty>0&&fast<slow)return sell(price,"Trend dönüşü");return "";
  }
  private double mean(double[] a,int n,int offset){double sum=0;for(int i=a.length-n-offset;i<a.length-offset;i++)sum+=a[i];return sum/n;}
