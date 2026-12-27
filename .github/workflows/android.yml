@@ -46,6 +46,6 @@ jobs:
           if gh release view v1.7.0-test >/dev/null 2>&1; then
             gh release upload v1.7.0-test BIL.apk --clobber
           else
-            gh release create v1.7.0-test BIL.apk --target "$GITHUB_SHA" --title 'BIL 1.6 - Tum Uygun TRY Ciftleri' --notes 'Experimental paper-only EMA RSI volatility quality filter. No validated profitability. Live orders unchanged.' --prerelease
+            gh release create v1.7.0-test BIL.apk --target "$GITHUB_SHA" --title 'BIL 1.7 - Deneysel Kalite Filtresi' --notes 'Experimental paper-only EMA RSI volatility quality filter. No validated profitability. Live orders unchanged.' --prerelease
           fi
           gh release view v1.7.0-test --json url,assets
