@@ -6,3 +6,6 @@ Yeni Android paket adı `com.bil.robot`, eski BİL ile yan yana kurulabilir. Ön
 
 ## 1.3 borsa koruması — deneysel
 Gerçek işlemlerde yalnızca OCO ve STOP_LOSS_LIMIT destekleyen çiftlerde alış aranır. Alış doğrulandıktan sonra borsaya bağlı kâr alma ve stop-limit emirleri gönderilir. Her iki emrin durumu ve gerçekleşen miktarı sorgulanır; belirsizlikte yeni alış yapılmaz. OCO kabul edilene kadar pozisyon korumasızdır; stop-limit tetiklense bile dolmayabilir. Gerçek modda dinamik kâr koruması ve 15 dakika çıkışı kullanılmaz; sanal modda kalır. Sanal bildirimde kalıcı alış/satış sayısı ve net gerçekleşen sonuç gösterilir; sanal ücret tahminidir. Gerçek emir entegrasyonu canlı hesapta test edilmemiştir. Eski robotu durdurun ve varsa açık emirleri kontrol edin. Debug imza değişebilir; kaldırmak yerel kayıtları siler. Borsa hesabında bulunan pozisyonları silmez.
+
+## 1.4 hızlı sanal tarama
+Sanal modda 5 saniye hedef döngü; ağ gecikmesi ve API sınırlamaları daha uzun sürelere neden olabilir. Açık pozisyon önce izlenir; diğer çiftler yalnızca analiz edilir. Tek açık pozisyon, kapalı 1 dakika mumları ve zarar sınırları değişmedi. İşlem kararları raporda görünür. Gerçek emir kodu değişmedi, 15 saniye tarama sürer; canlı hesapta doğrulanmadı. Debug imza değişebilir; kaldırma yerel kayıtları siler.
