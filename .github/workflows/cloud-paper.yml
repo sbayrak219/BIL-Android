@@ -1,0 +1,16 @@
+name: Cloud paper diagnostics
+on:
+  push:
+    branches: [cloud-paper]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 cloud/bil_paper.py --test
+      - name: Read-only market probe
+        run: python3 cloud/bil_paper.py --probe
