@@ -31,7 +31,7 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/bil-badging.txt
-          grep -F "package: name='com.bil.robot' versionCode='13' versionName='2.1'" /tmp/bil-badging.txt
+          grep -F "package: name='com.bil.robot' versionCode='14' versionName='2.2'" /tmp/bil-badging.txt
           if grep -q '^testOnly' /tmp/bil-badging.txt; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
@@ -43,9 +43,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk BIL.apk
-          if gh release view v2.1.0-test >/dev/null 2>&1; then
-            gh release upload v2.1.0-test BIL.apk --clobber
+          if gh release view v2.2.0-test >/dev/null 2>&1; then
+            gh release upload v2.2.0-test BIL.apk --clobber
           else
-            gh release create v2.1.0-test BIL.apk --target "$GITHUB_SHA" --title 'BIL 2.1 - Mum Trend Hacim' --notes 'Experimental paper candle trend and volume analysis. Live orders unchanged. Profitability not validated.' --prerelease
+            gh release create v2.2.0-test BIL.apk --target "$GITHUB_SHA" --title 'BIL 2.2 - Piyasa Analizi' --notes 'Read-only market analysis; sequential REST polling, no orders or wallet. WebSocket not yet implemented.' --prerelease
           fi
-          gh release view v2.1.0-test --json url,assets
+          gh release view v2.2.0-test --json url,assets
