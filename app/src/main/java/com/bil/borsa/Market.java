@@ -40,9 +40,9 @@ final class Market {
   if(paper)found.putAll(eligible);
   if(found.isEmpty())throw new IOException("Desteklenen TRY çifti yok");return found;
  }
- static final class Quote {final double[] closed;final long bar;final double price;Quote(double[] c,long b,double p){closed=c;bar=b;price=p;}}
- static Quote fetch(Pair pair)throws Exception{JSONArray a=(JSONArray)get(pair.endpoint("/api/v1/klines")+"&interval=1m&limit=60");List<Double> closed=new ArrayList<>();long now=System.currentTimeMillis(),bar=0,prev=0;double price=0;
-  for(int i=0;i<a.length();i++){JSONArray row=a.getJSONArray(i);long time=row.getLong(0),end=row.getLong(6);double o=row.getDouble(1),h=row.getDouble(2),l=row.getDouble(3),c=row.getDouble(4);if(time<=prev||time>now+5000||end<time||!Double.isFinite(c)||!Double.isFinite(o)||!Double.isFinite(h)||!Double.isFinite(l)||l<=0||h<Math.max(o,c)||l>Math.min(o,c))throw new IOException("Geçersiz mum");if(prev>0&&time-prev!=60000)closed.clear();prev=time;price=c;if(end<now){closed.add(c);bar=time;}}
-  if(closed.size()<21||now-prev>120000||now-bar>180000)throw new IOException("Veri eski veya eksik");double[] arr=new double[closed.size()];for(int i=0;i<arr.length;i++)arr[i]=closed.get(i);return new Quote(arr,bar,price);}
+ static final class Quote {final double[] closed;final long bar;final double price,open;Quote(double[] c,long b,double p,double o){closed=c;bar=b;price=p;open=o;}}
+ static Quote fetch(Pair pair)throws Exception{JSONArray a=(JSONArray)get(pair.endpoint("/api/v1/klines")+"&interval=1m&limit=60");List<Double> closed=new ArrayList<>();long now=System.currentTimeMillis(),bar=0,prev=0;double price=0,open=0;
+  for(int i=0;i<a.length();i++){JSONArray row=a.getJSONArray(i);long time=row.getLong(0),end=row.getLong(6);double o=row.getDouble(1),h=row.getDouble(2),l=row.getDouble(3),c=row.getDouble(4);if(time<=prev||time>now+5000||end<time||!Double.isFinite(c)||!Double.isFinite(o)||!Double.isFinite(h)||!Double.isFinite(l)||l<=0||h<Math.max(o,c)||l>Math.min(o,c))throw new IOException("Geçersiz mum");if(prev>0&&time-prev!=60000)closed.clear();prev=time;price=c;if(end<now){closed.add(c);bar=time;open=o;}}
+  if(closed.size()<21||now-prev>120000||now-bar>180000)throw new IOException("Veri eski veya eksik");double[] arr=new double[closed.size()];for(int i=0;i<arr.length;i++)arr[i]=closed.get(i);return new Quote(arr,bar,price,open);}
  static double[] book(Pair pair)throws Exception{JSONObject b=(JSONObject)get(pair.endpoint("/api/v1/depth")+"&limit=5");double bid=b.getJSONArray("bids").getJSONArray(0).getDouble(0),ask=b.getJSONArray("asks").getJSONArray(0).getDouble(0);if(!Double.isFinite(bid)||!Double.isFinite(ask)||bid<=0||ask<bid)throw new IOException("Emir defteri geçersiz");return new double[]{bid,ask};}
 }
