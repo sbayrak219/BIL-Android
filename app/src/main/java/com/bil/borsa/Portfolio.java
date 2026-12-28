@@ -17,7 +17,7 @@ public final class Portfolio {
   if(e!=null){marks.put(s,bid);risk();double r=e.qty*bid*(1-Engine.SLIP)*(1-Engine.FEE)/e.cost-1;e.peakNetReturn=Math.max(e.peakNetReturn,r);
    String why=locked?"Portföy risk sınırı":r<=-.015?"Zarar kes":e.peakNetReturn>=.004&&r<=e.peakNetReturn*.5?"Kâr koruma":fresh&&red&&rising.contains(s)?"Yükseliş dönüşü":"";
    if(!why.isEmpty()){double net=e.qty*bid*(1-Engine.SLIP)*(1-Engine.FEE);cash+=net;realized+=net-e.cost;sells++;positions.remove(s);marks.remove(s);rising.remove(s);bars.put(s,bar);risk();return "SANAL SATIŞ — "+why;}
-   if(fresh&&green){rising.add(s);bars.put(s,bar);if(r>.002){double part=e.cost<=400?1:.25;double net=e.qty*part*bid*(1-Engine.SLIP)*(1-Engine.FEE);cash+=net;realized+=net-e.cost*part;sells++;if(part==1){positions.remove(s);marks.remove(s);rising.remove(s);}else{e.qty*=1-part;e.cost*=1-part;}risk();return "SANAL SATIŞ — Kademeli";}return "";}
+   if(fresh&&green){rising.add(s);bars.put(s,bar);if(r>.002){double part=e.cost<=100?1:.25;double net=e.qty*part*bid*(1-Engine.SLIP)*(1-Engine.FEE);cash+=net;realized+=net-e.cost*part;sells++;if(part==1){positions.remove(s);marks.remove(s);rising.remove(s);}else{e.qty*=1-part;e.cost*=1-part;}risk();return "SANAL SATIŞ — Kademeli";}return "";}
   }
   risk();if(!fresh||locked||!entry||!red||(e==null&&positions.size()>=MAX)||!Strategy.acceptableSpread(bid,ask,Engine.FEE))return "";
   bars.put(s,bar);
