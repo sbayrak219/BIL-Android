@@ -6,5 +6,5 @@
  <queries><package android:name="com.cloud.tr"/></queries>
  <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="BİL" android:icon="@drawable/icon" android:allowBackup="false" android:usesCleartextTraffic="false">
  <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
- <service android:name=".RobotService" android:exported="false" android:foregroundServiceType="specialUse" android:stopWithTask="false"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started ongoing market monitoring and paper trading with a visible stop notification"/></service>
+ <service android:name=".RobotService" android:exported="false" android:foregroundServiceType="specialUse" android:stopWithTask="false"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Read-only public market connection"/></service>
  </application></manifest>
