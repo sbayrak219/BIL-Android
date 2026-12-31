@@ -31,7 +31,7 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/bil-badging.txt
-          grep -F "package: name='com.bil.robot' versionCode='17' versionName='2.5'" /tmp/bil-badging.txt
+          grep -F "package: name='com.bil.robot' versionCode='18' versionName='2.6'" /tmp/bil-badging.txt
           if grep -q '^testOnly' /tmp/bil-badging.txt; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
@@ -43,9 +43,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk BIL.apk
-          if gh release view v2.5.0-test >/dev/null 2>&1; then
-            gh release upload v2.5.0-test BIL.apk --clobber
+          if gh release view v2.6.0-test >/dev/null 2>&1; then
+            gh release upload v2.6.0-test BIL.apk --clobber
           else
-            gh release create v2.5.0-test BIL.apk --target "$GITHUB_SHA" --title 'BIL 2.5 - Menu' --notes 'Four empty navigation tabs and existing public market connection; runtime test pending.' --prerelease
+            gh release create v2.6.0-test BIL.apk --target "$GITHUB_SHA" --title 'BIL 2.6 - Menu position' --notes 'Four empty navigation tabs and existing public market connection; runtime test pending.' --prerelease
           fi
-          gh release view v2.5.0-test --json url,assets
+          gh release view v2.6.0-test --json url,assets
