@@ -6,8 +6,11 @@ final class LiveFeed {
  final Map<String,State> states=new ConcurrentHashMap<>();final List<WebSocket> sockets=new CopyOnWriteArrayList<>();volatile boolean stopped;
  static final class State {
  volatile long seen;
- void clear(){seen=0;}
- void accept(JSONObject d)throws Exception{d.getJSONObject("k");seen=android.os.SystemClock.elapsedRealtime();}
+ private long previousTime=-1; private double previousOpen,previousClose;
+ volatile boolean pattern001;
+ static boolean matches001(double o1,double c1,double o2,double c2){return c1>o1 && c2<o2 && Math.min(c1,o2)-Math.max(o1,c2)>(c1-o1)/2.0;}
+ synchronized void clear(){seen=0;previousTime=-1;pattern001=false;}
+ synchronized void accept(JSONObject d)throws Exception{JSONObject k=d.getJSONObject("k");seen=android.os.SystemClock.elapsedRealtime();if(!k.getBoolean("x"))return;long t=k.getLong("t");double o=k.getDouble("o"),c=k.getDouble("c");if(t<=previousTime)return;pattern001=previousTime>=0 && t-previousTime==60000 && matches001(previousOpen,previousClose,o,c);if(pattern001)android.util.Log.i("BIL","001 Karanlik Bulut Ortusu: "+d.optString("s",k.optString("s"))+" "+t);previousTime=t;previousOpen=o;previousClose=c;}
  }
  void start(Map<String,Market.Pair> pairs){for(int type:new int[]{1,3}){List<String> names=new ArrayList<>();for(Market.Pair p:pairs.values()){states.putIfAbsent(p.symbol,new State());if(p.type==type)names.add(p.symbol);}for(int i=0;i<names.size();i+=50){List<String> group=new ArrayList<>(names.subList(i,Math.min(i+50,names.size())));connect(type,group,2);}}}
  void connect(int type,List<String> group,int delay){if(stopped)return;String host=type==1?"wss://stream-cloud.binance.tr":"wss://stream-tr.2meta.app";Map<String,String> lookup=new HashMap<>();List<String> streams=new ArrayList<>();for(String s:group){String key=(type==1?s.replace("_",""):s).toLowerCase(Locale.ROOT)+"@kline_1m";lookup.put(key,s);streams.add(key);}
